@@ -36,7 +36,7 @@
   .depense { position:absolute; left:16px; bottom:12px; font-size:15px; }
   .reste { position:absolute; right:16px; bottom:6px; font-family:'Lora',serif; font-weight:700; font-size:34px; line-height:1.1; }
   .poche { font-size:12px; color:var(--doux); margin:5px 0 0 6px; }
-  nav { position:fixed; left:0; right:0; bottom:0; background:var(--fond); border-top:1px solid var(--gris); padding:10px 24px calc(env(safe-area-inset-bottom) + 10px); display:flex; justify-content:space-between; align-items:center; z-index:5; }
+  nav { position:fixed; left:0; right:0; bottom:0; background:var(--fond); border-top:1px solid var(--gris); padding:10px 16px calc(env(safe-area-inset-bottom) + 10px); display:flex; justify-content:space-between; align-items:center; z-index:5; }
   nav button { border:0; background:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center; color:var(--texte); opacity:.35; }
   nav button.actif { opacity:1; }
   nav .plus { background:var(--texte); color:#fff; border-radius:14px; opacity:1; }
@@ -84,6 +84,46 @@
   .nuancier button { width:38px; height:38px; border-radius:10px; border:3px solid transparent; }
   .nuancier button.on { border-color:var(--texte); }
   input[type=date].champ { -webkit-appearance:none; appearance:none; min-height:48px; }
+  /* Feuilles compactes : le bouton Enregistrer doit tenir dans l'écran d'un iPhone 16e (390 × 844) */
+  .feuille { padding-top:calc(env(safe-area-inset-top) + 6px); padding-bottom:calc(env(safe-area-inset-bottom) + 12px); }
+  .feuille .entete h1 { font-size:24px; }
+  .feuille .fermer { width:40px; height:40px; }
+  .feuille .montant { margin:4px 0 0; }
+  .feuille .montant input { font-size:46px; }
+  .feuille .montant span { font-size:32px !important; }
+  .feuille .lbl { margin:8px 0 4px; }
+  .feuille input.champ { padding:10px 12px; }
+  .feuille input[type=date].champ { min-height:42px; }
+  .feuille .seg { margin:0; }
+  .feuille .seg button { padding:8px; }
+  .feuille .grille { gap:5px; }
+  .feuille .pastille { min-height:36px; padding:7px 26px 7px 10px; line-height:1.25; }
+  .feuille .note { margin-top:4px; }
+  .feuille .cta { margin-top:8px; padding:13px; }
+  .feuille #enregistrer { margin-top:12px !important; }
+  .feuille .erreur { margin-top:6px; }
+  /* Fin de mois */
+  .solde { margin-top:14px; padding:16px; border-radius:18px; background:var(--texte); color:#fff; }
+  .solde .lib { font-size:13px; opacity:.8; }
+  .solde .gros { font-family:'Lora',serif; font-weight:700; font-size:40px; line-height:1.15; margin-top:2px; }
+  .solde .dest { font-size:14px; margin-top:2px; }
+  .ligne .neg { text-decoration:none; }
+  .recap-total { display:flex; justify-content:space-between; font-size:13px; color:var(--doux); margin-top:8px; }
+  .case { width:26px; height:26px; border-radius:50%; border:2px solid var(--texte); flex:none; display:flex; align-items:center; justify-content:center; }
+  .case.on { background:var(--texte); color:#fff; }
+  .case svg { width:16px; height:16px; }
+  .fixe-ligne { width:100%; border:0; background:none; text-align:left; font:inherit; }
+  .alerte { font-size:13px; margin-top:8px; padding:10px 12px; border-radius:12px; background:var(--gris); }
+  .solde .recap { margin-top:12px; border-top:1px solid rgba(255,255,255,.25); padding-top:6px; }
+  .recap-ligne { display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:5px 0; font-size:14px; }
+  .recap-ligne small { display:block; font-size:11px; opacity:.7; }
+  .recap-ligne b { white-space:nowrap; }
+  details.pli summary { list-style:none; display:flex; justify-content:space-between; align-items:baseline; cursor:pointer; border-bottom:1px solid var(--ligne); padding-bottom:6px; }
+  details.pli summary::-webkit-details-marker { display:none; }
+  details.pli summary h2::after { content:'›'; margin-left:8px; font-family:'Open Sans',sans-serif; font-weight:400; display:inline-block; transition:transform .15s; }
+  details.pli[open] summary h2::after { transform:rotate(90deg); }
+  details.pli summary span { font-weight:600; font-size:14px; }
+  .fin .ligne .sous { white-space:normal; overflow:visible; }
 </style>
 </head>
 <body>
@@ -92,8 +132,9 @@
 <nav id="nav" hidden>
   <button aria-label="Accueil" data-vue="accueil"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
   <button aria-label="Liste du mois" data-vue="liste"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+  <button aria-label="Frais fixes" data-vue="fixes"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></button>
   <button class="plus" aria-label="Nouvelle dépense" id="btn-ajouter"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button aria-label="Fin de mois" id="btn-fin"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M9 13l2 2 4-4"/></svg></button>
+  <button aria-label="Fin de mois" data-vue="fin"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M9 13l2 2 4-4"/></svg></button>
   <button aria-label="Réglages" data-vue="reglages"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -162,12 +203,22 @@ function nombre(v) { return Number(String(v).replace(/\s/g, '').replace(',', '.'
 function rythme() {
   const m = etat.moisOuvert, auj = etat.aujourdhui;
   if (auj.slice(0, 7) > m) return 100;
+  if (auj.slice(0, 7) < m) return 0;
   return Number(auj.slice(8, 10)) / joursDansMois(m) * 100;
 }
 
+function estFixe(e) { return !!e && String(e.type).startsWith('fixe'); }
+function aPoche(e) { return e.type === 'tirelire' || e.type === 'fixe-poche'; }
+// Enveloppes (robinets et tirelires), sans les frais fixes.
 function enveloppesDe(c, toutes) {
-  return etat.enveloppes.filter(e => (toutes || e.active) && e.compte === c).sort((a, b) => a.ordre - b.ordre);
+  return etat.enveloppes.filter(e => (toutes || e.active) && e.compte === c && !estFixe(e)).sort((a, b) => a.ordre - b.ordre);
 }
+function fixesDe(c, toutes) {
+  return etat.enveloppes.filter(e => (toutes || e.active) && e.compte === c && estFixe(e)).sort((a, b) => a.ordre - b.ordre);
+}
+function pocheDe(id) { const p = etat.poches.find(x => x.enveloppe === id); return p ? p.solde : 0; }
+// Le prélèvement d'un frais fixe est enregistré comme une dépense de ce frais.
+function prelevement(e) { return etat.depenses.find(d => d.mois === etat.moisOuvert && d.enveloppe === e.id); }
 function enveloppe(id) { return etat.enveloppes.find(e => e.id === id); }
 
 function toast(texte) {
@@ -221,9 +272,12 @@ async function rafraichir() { etat = await demander('etat'); afficher(); }
 
 function afficher() {
   document.getElementById('nav').hidden = false;
+  app.classList.remove('fin');
   document.querySelectorAll('nav [data-vue]').forEach(b => b.classList.toggle('actif', b.dataset.vue === vue));
   if (vue === 'liste') afficherListe();
   else if (vue === 'reglages') afficherReglages();
+  else if (vue === 'fin') afficherFin();
+  else if (vue === 'fixes') afficherFixes();
   else afficherAccueil();
   window.scrollTo(0, 0);
 }
@@ -237,7 +291,7 @@ function afficherAccueil() {
   const lieuPoche = compte === 'Perso' ? 'Poche Livret A' : 'Poche livret commun';
 
   let html = `<h1>${majuscule(nomMois(m))}</h1>`;
-  if (aCloturer) html += `<div class="bandeau">Clôture de ${nomMois(m)} à faire</div>`;
+  if (aCloturer) html += `<button class="bandeau" id="vers-fin" style="width:100%;border:0;text-align:left">Clôture de ${nomMois(m)} à faire →</button>`;
   html += segment(['Perso', 'Commun'], compte, 'data-compte');
 
   enveloppesDe(compte).forEach(e => {
@@ -262,6 +316,78 @@ function afficherAccueil() {
   app.querySelectorAll('[data-compte]').forEach(b => b.onclick = () => {
     compte = b.dataset.compte; memoire.ecrire('compte', compte); afficher();
   });
+  const versFin = document.getElementById('vers-fin');
+  if (versFin) versFin.onclick = () => { vue = 'fin'; afficher(); };
+}
+
+function afficherFixes() {
+  const m = etat.moisOuvert;
+  const lieuPoche = compte === 'Perso' ? 'Poche Livret A' : 'Poche livret commun';
+  let html = `<h1>Frais fixes</h1><p class="note">${majuscule(nomMois(m))}</p>` + segment(['Perso', 'Commun'], compte, 'data-compte');
+  html += sectionFixes(compte, lieuPoche);
+  app.innerHTML = html;
+  app.querySelectorAll('[data-fixe]').forEach(b => b.onclick = () => ouvrirFixe(enveloppe(b.dataset.fixe)));
+  app.querySelectorAll('[data-compte]').forEach(b => b.onclick = () => { compte = b.dataset.compte; memoire.ecrire('compte', compte); afficher(); });
+  const aj = document.getElementById('aller-reglages');
+  if (aj) aj.onclick = () => { vue = 'reglages'; afficher(); };
+}
+
+function sectionFixes(c, lieuPoche) {
+  const fixes = fixesDe(c);
+  if (!fixes.length) return `<p class="vide">Aucun frais fixe pour ${c}.</p><button class="ajout-env" id="aller-reglages">+ Ajouter des frais fixes dans Réglages</button>`;
+  const faits = fixes.filter(prelevement).length;
+  const total = fixes.reduce((s, e) => { const p = prelevement(e); return s + (p ? p.montant : e.budget); }, 0);
+  let html = `<p class="note" style="margin-top:12px">${faits}/${fixes.length} prélevés · ${euros(total)} ce mois</p>`;
+  html += fixes.map(e => {
+    const p = prelevement(e);
+    const sous = p ? `Prélevé ${euros(p.montant)} le ${dateCourte(p.date)}` : `Prévu ${euros(e.budget)}`;
+    const poche = e.type === 'fixe-poche' ? ` · ${lieuPoche} : ${euros(pocheDe(e.id))}` : '';
+    return `<button class="ligne fixe-ligne" data-fixe="${e.id}"><span class="case ${p ? 'on' : ''}">${p ? SVG.coche : ''}</span>
+      <div class="txt"><div class="titre">${echapper(e.nom)}</div><div class="sous">${sous}${poche}</div></div>
+      <span class="val">${euros(p ? p.montant : e.budget)}</span></button>`;
+  }).join('');
+  return html;
+}
+
+/* ---------- Feuille : prélèvement d'un frais fixe ---------- */
+
+function ouvrirFixe(e) {
+  const p = prelevement(e);
+  const min = etat.moisOuvert + '-01';
+  const date = p ? p.date : (etat.aujourdhui.slice(0, 7) === etat.moisOuvert ? etat.aujourdhui : min);
+  const max = etat.aujourdhui.slice(0, 7) > etat.moisOuvert ? etat.moisOuvert + '-' + String(joursDansMois(etat.moisOuvert)).padStart(2, '0') : etat.aujourdhui;
+  feuille.innerHTML = `<div class="feuille"><div class="interieur">
+    <div class="entete"><h1>${echapper(e.nom)}</h1><button class="fermer" id="fermer" aria-label="Fermer">${SVG.fermer}</button></div>
+    <p class="note">Compte ${e.compte} · prévu ${euros(e.budget)} par mois</p>
+    <div class="lbl">Montant prélevé (€)</div>
+    <input class="champ" id="fixe-montant" inputmode="decimal" value="${String(p ? p.montant : e.budget).replace('.', ',')}">
+    <div class="lbl">Date du prélèvement</div>
+    <input class="champ" id="fixe-date" type="date" value="${date}" min="${min}" max="${max}">
+    ${e.type === 'fixe-poche' ? `<p class="note">L'écart avec les ${euros(e.budget)} prévus va dans sa poche à la clôture (ou en sort).</p>` : ''}
+    <button class="cta" id="enregistrer">${p ? 'Enregistrer le montant' : 'C\'est prélevé'}</button>
+    ${p ? '<button class="cta clair" id="annuler-prel">Pas encore prélevé</button>' : ''}
+    <p class="erreur" id="err-feuille"></p>
+  </div></div>`;
+  document.getElementById('fermer').onclick = fermerFeuille;
+  document.getElementById('enregistrer').onclick = async () => {
+    const err = document.getElementById('err-feuille');
+    const montant = nombre(document.getElementById('fixe-montant').value);
+    const d = document.getElementById('fixe-date').value;
+    if (isNaN(montant) || montant <= 0) { err.textContent = 'Entre un montant.'; return; }
+    if (!d) { err.textContent = 'Choisis une date.'; return; }
+    document.querySelectorAll('.feuille .cta').forEach(b => b.disabled = true);
+    const donnees = { date: d, enveloppe: e.id, montant, description: '' };
+    try {
+      if (p) await demander('modifier', Object.assign({ id: p.id }, donnees));
+      else await demander('ajouter', donnees);
+      fermerFeuille(); toast(e.nom + ' : prélevé'); await rafraichir();
+    } catch (x) { document.querySelectorAll('.feuille .cta').forEach(b => b.disabled = false); err.textContent = messageErreur(x); }
+  };
+  if (p) document.getElementById('annuler-prel').onclick = async () => {
+    document.querySelectorAll('.feuille .cta').forEach(b => b.disabled = true);
+    try { await demander('supprimer', { id: p.id }); fermerFeuille(); toast(e.nom + ' : décoché'); await rafraichir(); }
+    catch (x) { document.querySelectorAll('.feuille .cta').forEach(b => b.disabled = false); document.getElementById('err-feuille').textContent = messageErreur(x); }
+  };
 }
 
 /* ---------- Liste du mois ---------- */
@@ -282,7 +408,7 @@ function lignesDepenses(liste) {
 
 function afficherListe() {
   const m = etat.moisOuvert;
-  const garder = d => filtre === 'Tout' || d.compte === filtre;
+  const garder = d => (filtre === 'Tout' || d.compte === filtre) && !estFixe(enveloppe(d.enveloppe));
   const tri = (a, b) => b.date.localeCompare(a.date);
   const duMois = etat.depenses.filter(d => d.mois === m && garder(d)).sort(tri);
   const apres = etat.depenses.filter(d => d.mois > m && garder(d)).sort(tri);
@@ -302,6 +428,137 @@ function afficherListe() {
     try { await demander('supprimer', { id: b.dataset.oui }); aConfirmer = null; toast('Dépense supprimée'); await rafraichir(); }
     catch (e) { aConfirmer = null; toast(messageErreur(e)); afficherListe(); }
   });
+}
+
+/* ---------- Fin de mois ---------- */
+
+// Même calcul que la clôture du comptoir (fonction cloturer du script) :
+// robinets -> solde du compte ; tirelires -> poche + reste.
+function recapCompte(c) {
+  const m = etat.moisOuvert;
+  const lignes = enveloppesDe(c).map(e => {
+    const depense = Math.round(etat.depenses.filter(d => d.mois === m && d.enveloppe === e.id).reduce((s, d) => s + d.montant, 0) * 100) / 100;
+    const reste = Math.round((e.budget - depense) * 100) / 100;
+    const poche = etat.poches.find(p => p.enveloppe === e.id);
+    const pocheAvant = poche ? poche.solde : 0;
+    // Une poche ne descend jamais sous 0 € : le manque est renfloué depuis l'épargne (décision 49).
+    const manque = Math.round(Math.max(0, -(pocheAvant + reste)) * 100) / 100;
+    return { e, depense, reste, pocheAvant, manque, pocheApres: Math.round(Math.max(0, pocheAvant + reste) * 100) / 100 };
+  });
+  const robinets = lignes.filter(l => l.e.type === 'robinet' || !l.e.type);
+  const tirelires = lignes.filter(l => l.e.type === 'tirelire');
+  const fixes = fixesDe(c).map(e => {
+    const p = prelevement(e);
+    const reel = p ? p.montant : 0;
+    const reste = Math.round((e.budget - reel) * 100) / 100;
+    const pocheAvant = pocheDe(e.id);
+    // Comme le comptoir : sans prélèvement ce mois-ci, le montant prévu part dans la poche (factures tous les 2 mois).
+    const manque = e.type === 'fixe-poche' ? Math.round(Math.max(0, -(pocheAvant + reste)) * 100) / 100 : 0;
+    return { e, p, reel, reste, pocheAvant, manque, pocheApres: Math.round(Math.max(0, pocheAvant + reste) * 100) / 100 };
+  });
+  const solde = Math.round(robinets.reduce((s, l) => s + l.reste, 0) * 100) / 100;
+  const manqueT = Math.round(tirelires.reduce((s, l) => s + l.manque, 0) * 100) / 100;
+  const manqueF = Math.round(fixes.reduce((s, l) => s + l.manque, 0) * 100) / 100;
+  const manqueTirelires = Math.round((manqueT + manqueF) * 100) / 100;
+  return { robinets, tirelires, fixes, solde, manqueT, manqueF, manqueTirelires,
+    budget: lignes.reduce((s, l) => s + l.e.budget, 0), depense: lignes.reduce((s, l) => s + l.depense, 0) };
+}
+
+function montantSigne(n) { return (n < 0 ? '−' : '') + euros(Math.abs(n)); }
+function signe(n) { return (n < 0 ? '−' : '+') + euros(Math.abs(n)); }
+function moisSuivant(m) { const [a, mm] = m.split('-').map(Number); return mm === 12 ? (a + 1) + '-01' : a + '-' + String(mm + 1).padStart(2, '0'); }
+
+let confirmerCloture = false;
+
+function afficherFin() {
+  const m = etat.moisOuvert;
+  const r = recapCompte(compte);
+  const epargne = compte === 'Perso' ? 'ton épargne perso' : 'le livret commun';
+  const lieu = compte === 'Perso' ? 'Livret A' : 'livret commun';
+  const dernierJour = m + '-' + String(joursDansMois(m)).padStart(2, '0');
+  const possible = etat.aujourdhui >= dernierJour;
+  const suivant = nomMois(moisSuivant(m));
+
+  app.classList.add('fin');
+  let html = `<h1>Fin de ${nomMois(m)}</h1>` + segment(['Perso', 'Commun'], compte, 'data-compte');
+  if (!possible) html += `<p class="note">Aperçu au ${dateCourte(etat.aujourdhui)} : les chiffres bougeront jusqu'à la fin du mois.</p>`;
+
+  const total = Math.round((r.solde - r.manqueTirelires) * 100) / 100;
+  const totalFixes = r.fixes.reduce((s, l) => s + (l.p ? l.reel : l.e.budget), 0);
+  const ligneRecap = (lib, val, note) => `<div class="recap-ligne"><span>${lib}${note ? `<small>${note}</small>` : ''}</span><b>${val}</b></div>`;
+  html += `<div class="solde"><div class="lib">Total pour ${epargne}</div>
+    <div class="gros">${total < 0 ? '−' : ''}${euros(Math.abs(total))}</div>
+    <div class="dest">${total > 0 ? 'À virer' : total < 0 ? 'À renflouer, en un seul virement' : 'Rien à virer'}</div>
+    <div class="recap">
+      ${ligneRecap('Robinets', signe(r.solde), 'restes et dépassements')}
+      ${ligneRecap('Tirelires', r.manqueT ? signe(-r.manqueT) : '0€', r.manqueT ? 'dépassements au-delà des poches' : 'tout tient dans les poches')}
+      ${r.fixes.length ? ligneRecap('Frais fixes', r.manqueF ? signe(-r.manqueF) : '0€', `${euros(totalFixes)} prélevés, déjà payés${r.fixes.some(l => l.e.type === 'fixe-poche') ? ' · seul l\'écart des frais variables compte' : ''}`) : ''}
+    </div></div>`;
+
+  html += `<details class="pli"><summary><h2>Robinets</h2><span>${signe(r.solde)}</span></summary>` + r.robinets.map(l => `<div class="ligne"><div class="carre" style="background:${l.e.couleur}"></div>
+    <div class="txt"><div class="titre">${echapper(l.e.nom)}</div><div class="sous">${euros(l.depense)} dépensés sur ${euros(l.e.budget)}</div></div>
+    <span class="val">${signe(l.reste)}</span></div>`).join('') + `</details>`;
+
+  if (r.tirelires.length) {
+    html += `<details class="pli" open><summary><h2>Tirelires</h2><span>${r.manqueT ? signe(-r.manqueT) : ''}</span></summary>` + r.tirelires.map(l => {
+      const pris = Math.round((-l.reste - l.manque) * 100) / 100;
+      const action = l.reste > 0 ? `${euros(l.reste)} à virer dans la poche`
+        : l.reste === 0 ? 'Rien à bouger'
+        : l.manque > 0 ? (pris > 0 ? `${euros(pris)} pris dans la poche, ` : '') + `${euros(l.manque)} à renflouer depuis ${epargne}`
+        : `${euros(-l.reste)} à prendre dans la poche`;
+      return `<div class="ligne"><div class="carre" style="background:${l.e.couleur}"></div>
+        <div class="txt"><div class="titre">${echapper(l.e.nom)}</div><div class="sous">${action} · poche ${euros(l.pocheAvant)} → ${euros(l.pocheApres)}</div></div>
+        <span class="val">${signe(l.reste)}</span></div>`;
+    }).join('');
+    html += `<p class="note">Poches sur le ${lieu}.</p></details>`;
+  }
+  html += `<div class="recap-total"><span>Enveloppes ${compte} : ${euros(r.depense)} dépensés</span><span>budget ${euros(r.budget)}</span></div>`;
+  if (r.fixes.length) {
+    const manquants = r.fixes.filter(l => !l.p);
+    html += `<details class="pli"><summary><h2>Frais fixes</h2><span>${euros(totalFixes)}${manquants.length ? ' · ' + manquants.length + ' à cocher' : ''}</span></summary>` + r.fixes.map(l => {
+      let sous = l.p ? `Prélevé ${euros(l.reel)} sur ${euros(l.e.budget)} prévus` : 'Pas encore coché';
+      if (!l.p && l.e.type === 'fixe-poche') sous += ` · ${euros(l.e.budget)} vers la poche (${euros(l.pocheAvant)} → ${euros(l.pocheApres)})`;
+      else if (l.e.type === 'fixe-poche' && l.reste !== 0) sous += ` · poche ${euros(l.pocheAvant)} → ${euros(l.pocheApres)}` + (l.manque > 0 ? `, ${euros(l.manque)} à renflouer` : '');
+      return `<div class="ligne"><span class="case ${l.p ? 'on' : ''}">${l.p ? SVG.coche : ''}</span>
+        <div class="txt"><div class="titre">${echapper(l.e.nom)}</div><div class="sous">${sous}</div></div><span class="val">${euros(l.p ? l.reel : l.e.budget)}</span></div>`;
+    }).join('');
+    html += `</details>`;
+    if (manquants.length) html += `<p class="alerte">${manquants.length === 1 ? '1 frais fixe n\'est' : manquants.length + ' frais fixes ne sont'} pas encore coché${manquants.length > 1 ? 's' : ''} : ${manquants.map(l => echapper(l.e.nom)).join(', ')}.${manquants.some(l => l.e.type === 'fixe-poche') ? ' Pour un frais variable sans prélèvement ce mois-ci, le montant prévu part dans sa poche.' : ''}</p>`;
+  }
+
+  html += `<h2>Clôture</h2><p class="note">La clôture vaut pour les deux comptes. Fais d'abord les virements de Perso et de Commun.</p>`;
+  if (!possible) {
+    html += `<button class="cta" disabled>C'est viré, démarrer ${suivant}</button><p class="note">À faire le 1er ${suivant}, une fois toutes les dépenses de ${nomMois(m)} saisies.</p>`;
+  } else if (!confirmerCloture) {
+    html += `<button class="cta" id="cloturer">C'est viré, démarrer ${suivant}</button>`;
+  } else {
+    html += `<p class="note" style="color:var(--texte);font-weight:600">Sûre ? ${majuscule(nomMois(m))} ne pourra plus être modifié.</p>
+      <button class="cta" id="oui-cloturer">Oui, clôturer ${nomMois(m)}</button><button class="cta clair" id="non-cloturer">Annuler</button>`;
+  }
+  html += `<p class="erreur" id="err-fin"></p>`;
+  app.innerHTML = html;
+
+  app.querySelectorAll('[data-compte]').forEach(b => b.onclick = () => { compte = b.dataset.compte; memoire.ecrire('compte', compte); afficher(); });
+  const b1 = document.getElementById('cloturer');
+  if (b1) b1.onclick = () => { confirmerCloture = true; afficherFin(); };
+  const non = document.getElementById('non-cloturer');
+  if (non) non.onclick = () => { confirmerCloture = false; afficherFin(); };
+  const oui = document.getElementById('oui-cloturer');
+  if (oui) oui.onclick = async () => {
+    oui.disabled = true; oui.textContent = 'Clôture…';
+    try {
+      const aZero = ['Perso', 'Commun'].flatMap(c => { const x = recapCompte(c); return x.tirelires.concat(x.fixes); }).filter(l => l.manque > 0).map(l => l.e.id);
+      await demander('cloturer', { mois: m });
+      // Le comptoir laisse la poche en négatif : on la remet à 0 €, puisque le manque est renfloué depuis l'épargne.
+      for (const id of aZero) await demander('majPoche', { enveloppe: id, solde: 0 });
+      confirmerCloture = false; vue = 'accueil';
+      toast(majuscule(nomMois(m)) + ' clôturé');
+      await rafraichir();
+    } catch (e) {
+      confirmerCloture = false; afficherFin();
+      document.getElementById('err-fin').textContent = messageErreur(e);
+    }
+  };
 }
 
 /* ---------- Réglages ---------- */
@@ -325,7 +582,19 @@ function afficherReglages() {
       <div class="txt"><div class="titre">${echapper(e.nom)}</div></div><button class="icone" data-env="${e.id}" aria-label="Modifier">${SVG.crayon}</button></div>`).join('');
   }
 
-  const tirelires = actives.filter(e => e.type === 'tirelire');
+  const fixes = fixesDe(compte);
+  const fixesRetires = fixesDe(compte, true).filter(e => !e.active);
+  html += `<h2>Frais fixes</h2>`;
+  html += fixes.map(e => `<div class="ligne"><div class="txt"><div class="titre">${echapper(e.nom)}</div></div>
+    <span class="tag">${e.type === 'fixe-poche' ? 'variable' : 'stable'}</span>
+    <span class="val" style="min-width:48px;text-align:right">${euros(e.budget)}</span>
+    <button class="icone" data-fix="${e.id}" aria-label="Modifier">${SVG.crayon}</button></div>`).join('');
+  if (fixes.length) html += `<div class="total"><span>Total des frais fixes</span><span>${euros(fixes.reduce((s, e) => s + e.budget, 0))}</span></div>`;
+  html += `<button class="ajout-env" id="nouveau-fixe">+ Ajouter un frais fixe</button>`;
+  if (fixesRetires.length) html += fixesRetires.map(e => `<div class="ligne" style="opacity:.55"><div class="txt"><div class="titre">${echapper(e.nom)}</div></div>
+    <button class="icone" data-fix="${e.id}" aria-label="Modifier">${SVG.crayon}</button></div>`).join('');
+
+  const tirelires = actives.concat(fixes).filter(aPoche);
   if (tirelires.length) {
     html += `<h2>Poches du ${lieu}</h2><p class="note">À corriger seulement si le montant réel de la poche a changé en dehors de l'app.</p>`;
     html += tirelires.map(e => {
@@ -341,6 +610,8 @@ function afficherReglages() {
   app.querySelectorAll('[data-env]').forEach(b => b.onclick = () => ouvrirEnveloppe(enveloppe(b.dataset.env)));
   app.querySelectorAll('[data-poche]').forEach(b => b.onclick = () => ouvrirPoche(b.dataset.poche));
   document.getElementById('nouvelle-env').onclick = () => ouvrirEnveloppe(null);
+  app.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => ouvrirEnveloppe(enveloppe(b.dataset.fix), true));
+  document.getElementById('nouveau-fixe').onclick = () => ouvrirEnveloppe(null, true);
   document.getElementById('oublier').onclick = () => { memoire.effacer('code'); afficherCode(); };
 }
 
@@ -429,34 +700,40 @@ async function enregistrerDepense() {
 
 const reglage = { couleur: PALETTE[0], type: 'robinet' };
 
-function ouvrirEnveloppe(e) {
+function ouvrirEnveloppe(e, fixe) {
   const nouvelle = !e;
-  const memeCompte = enveloppesDe(compte, true);
-  reglage.couleur = e ? e.couleur : PALETTE[0];
-  reglage.type = e ? e.type : 'robinet';
+  fixe = fixe || estFixe(e);
+  const memeCompte = fixe ? fixesDe(compte, true) : enveloppesDe(compte, true);
+  reglage.couleur = e ? e.couleur : (fixe ? '#6B6860' : PALETTE[0]);
+  reglage.type = e ? e.type : (fixe ? 'fixe' : 'robinet');
   const ordre = e ? e.ordre : (memeCompte.reduce((m, x) => Math.max(m, x.ordre), 0) + 1);
   feuille.innerHTML = `<div class="feuille"><div class="interieur">
-    <div class="entete"><h1>${nouvelle ? 'Nouvelle enveloppe' : 'Modifier l\'enveloppe'}</h1>
+    <div class="entete"><h1>${fixe ? (nouvelle ? 'Nouveau frais fixe' : 'Modifier le frais fixe') : (nouvelle ? 'Nouvelle enveloppe' : 'Modifier l\'enveloppe')}</h1>
       <button class="fermer" id="fermer" aria-label="Fermer">${SVG.fermer}</button></div>
     <p class="note">Compte ${compte}</p>
-    <div class="lbl">Nom</div><input class="champ" id="env-nom" maxlength="40" value="${e ? echapper(e.nom) : ''}" placeholder="Courses">
-    <div class="lbl">Budget mensuel (€)</div><input class="champ" id="env-budget" inputmode="decimal" value="${e ? String(e.budget).replace('.', ',') : ''}" placeholder="40">
-    <div class="lbl">Couleur</div><div class="nuancier" id="nuancier"></div>
-    <div class="lbl">Type</div><div id="seg-type">${segment(['robinet', 'tirelire'], reglage.type, 'data-t')}</div>
+    <div class="lbl">Nom</div><input class="champ" id="env-nom" maxlength="40" value="${e ? echapper(e.nom) : ''}" placeholder="${fixe ? 'Loyer' : 'Courses'}">
+    <div class="lbl">${fixe ? 'Montant mensuel prévu (€)' : 'Budget mensuel (€)'}</div><input class="champ" id="env-budget" inputmode="decimal" value="${e ? String(e.budget).replace('.', ',') : ''}" placeholder="${fixe ? '50' : '40'}">
+    ${fixe ? '' : '<div class="lbl">Couleur</div><div class="nuancier" id="nuancier"></div>'}
+    <div class="lbl">Type</div><div id="seg-type">${fixe
+      ? `<div class="seg"><button data-t="fixe" class="${reglage.type === 'fixe' ? 'on' : ''}">Stable</button><button data-t="fixe-poche" class="${reglage.type === 'fixe-poche' ? 'on' : ''}">Variable, avec poche</button></div>`
+      : segment(['robinet', 'tirelire'], reglage.type, 'data-t')}</div>
     <p class="note" id="aide-type"></p>
     <div class="lbl">Position dans la liste</div><input class="champ" id="env-ordre" inputmode="numeric" value="${ordre}">
     <button class="cta" id="enregistrer" style="margin-top:18px">Enregistrer</button>
-    ${e ? `<button class="cta clair" id="activer">${e.active ? 'Retirer cette enveloppe' : 'Réactiver cette enveloppe'}</button>` : ''}
+    ${e ? `<button class="cta clair" id="activer">${e.active ? 'Retirer ' + (fixe ? 'ce frais fixe' : 'cette enveloppe') : 'Réactiver ' + (fixe ? 'ce frais fixe' : 'cette enveloppe')}</button>` : ''}
     <p class="erreur" id="err-feuille"></p>
-    ${e && e.active ? '<p class="note">Retirer une enveloppe la cache de l\'app sans effacer son historique.</p>' : ''}
+    ${e && e.active ? `<p class="note">Retirer ${fixe ? 'ce frais' : 'une enveloppe'} le cache de l'app sans effacer son historique.</p>` : ''}
   </div></div>`;
   const dessiner = () => {
     const couleurs = PALETTE.includes(reglage.couleur) ? PALETTE : PALETTE.concat(reglage.couleur);
-    document.getElementById('nuancier').innerHTML = couleurs.map(c => `<button data-coul="${c}" class="${c === reglage.couleur ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('');
+    if (document.getElementById('nuancier')) document.getElementById('nuancier').innerHTML = couleurs.map(c => `<button data-coul="${c}" class="${c === reglage.couleur ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('');
     document.querySelectorAll('[data-coul]').forEach(b => b.onclick = () => { reglage.couleur = b.dataset.coul; dessiner(); });
-    document.getElementById('aide-type').textContent = reglage.type === 'tirelire'
-      ? 'Tirelire : à la clôture, le reste part dans sa poche et un dépassement y est pris.'
-      : 'Robinet : à la clôture, le reste entre dans le solde à virer sur l\'épargne.';
+    document.getElementById('aide-type').textContent = {
+      tirelire: 'Tirelire : à la clôture, le reste part dans sa poche et un dépassement y est pris.',
+      robinet: 'Robinet : à la clôture, le reste entre dans le solde à virer sur l\'épargne.',
+      fixe: 'Stable : le même montant chaque mois. Tu coches la case quand il est prélevé.',
+      'fixe-poche': 'Variable (électricité, gaz) : tu saisis le vrai montant en cochant. L\'écart avec le montant prévu va dans sa poche, ou en sort.'
+    }[reglage.type];
   };
   dessiner();
   document.querySelectorAll('#seg-type [data-t]').forEach(b => b.onclick = () => {
@@ -480,7 +757,7 @@ async function enregistrerEnveloppe(e, active) {
   try {
     await demander('majEnveloppe', { id: e ? e.id : undefined, compte, nom, couleur: reglage.couleur, type: reglage.type, budget, ordre: isNaN(ordre) ? 0 : ordre, active });
     fermerFeuille();
-    toast(e && active !== e.active ? (active ? 'Enveloppe réactivée' : 'Enveloppe retirée') : 'Enveloppe enregistrée');
+    toast(e && active !== e.active ? (active ? 'Réactivé' : 'Retiré') : 'Enregistré');
     await rafraichir();
   } catch (x) {
     document.querySelectorAll('.feuille .cta').forEach(b => b.disabled = false);
@@ -512,11 +789,10 @@ function ouvrirPoche(id) {
 /* ---------- Boutons de la barre du bas ---------- */
 
 document.querySelectorAll('nav [data-vue]').forEach(b => b.onclick = () => {
-  fermerFeuille(); aConfirmer = null; vue = b.dataset.vue;
+  fermerFeuille(); aConfirmer = null; confirmerCloture = false; vue = b.dataset.vue;
   if (etat) afficher(); else charger();
 });
 document.getElementById('btn-ajouter').onclick = () => ouvrirDepense();
-document.getElementById('btn-fin').onclick = () => toast('La fin de mois arrive à la prochaine étape');
 
 // Recharge les chiffres quand on revient sur l'app (sauf pendant une saisie).
 document.addEventListener('visibilitychange', () => { if (!document.hidden && etat && !feuille.innerHTML) charger(); });
